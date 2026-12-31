@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKS Quotes - Publish & Manage Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&family=Space+Grotesk:wght@400;600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Pacifico&family=Lobster&family=Caveat:wght@500;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Manjari:wght@400;700&family=Chilanka&family=Gayathri:wght@400;700&family=Baloo+Chettan+2:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Serif+Malayalam:wght@400;600&family=Anek+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+    <!-- html2canvas for image generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        cinzel: ['Cinzel', 'serif'],
+                        mono: ['Space Grotesk', 'sans-serif'],
+                        montserrat: ['Montserrat', 'sans-serif'],
+                        dancing: ['Dancing Script', 'cursive'],
+                        pacifico: ['Pacifico', 'cursive'],
+                        lobster: ['Lobster', 'cursive'],
+                        caveat: ['Caveat', 'cursive'],
+                        merriweather: ['Merriweather', 'serif'],
+                        bebas: ['Bebas Neue', 'sans-serif'],
+                        manjari: ['Manjari', 'sans-serif'],
+                        chilanka: ['Chilanka', 'cursive'],
+                        gayathri: ['Gayathri', 'sans-serif'],
+                        baloochettan: ['Baloo Chettan 2', 'sans-serif'],
+                        notoml: ['Noto Sans Malayalam', 'sans-serif'],
+                        notomlserif: ['Noto Serif Malayalam', 'serif'],
+                        anekml: ['Anek Malayalam', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .quote-card-gradient-1 { background: linear-gradient(135deg, #134e5e 0%, #71b280 100%); }
+        .quote-card-gradient-2 { background: linear-gradient(135deg, #654ea3 0%, #eaafc8 100%); }
+        .quote-card-gradient-3 { background: linear-gradient(135deg, #1f4037 0%, #99f2c8 100%); }
+        .quote-card-gradient-4 { background: linear-gradient(135deg, #f857a6 0%, #ff5858 100%); }
+        .quote-card-gradient-5 { background: linear-gradient(135deg, #000000 0%, #434343 100%); }
+        .quote-card-gradient-6 { background: linear-gradient(135deg, #4776e6 0%, #8e54e9 100%); }
+        .quote-card-gradient-7 { background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%); }
+        .quote-card-gradient-8 { background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%); }
+        .quote-card-gradient-9 { background: linear-gradient(135deg, #ee9ca7 0%, #c06c84 100%); }
+        .quote-card-gradient-10 { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); }
+        .quote-card-gradient-11 { background: linear-gradient(135deg, #ff8008 0%, #ffc837 100%); }
+        .quote-card-gradient-12 { background: linear-gradient(135deg, #8e2de2 0%, #c471f5 100%); }
+        .quote-card-gradient-13 { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .quote-card-gradient-14 { background: linear-gradient(135deg, #42000c 0%, #c31432 100%); }
+        .quote-card-gradient-15 { background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%); }
+        .quote-card-gradient-16 { background: linear-gradient(135deg, #ff9a8b 0%, #ff6a88 55%, #ff99ac 100%); }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dark .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-100 min-h-screen transition-colors duration-200 flex flex-col font-sans">
+
+    <header class="sticky top-0 z-30 glass-panel border-b border-gray-200 dark:border-gray-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('public'); resetFilters();">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid font-serif text-2xl font-bold italic">“</i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                        PKS Quotes
+                    </h1>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Publish & Manage Studio</p>
+                </div>
+            </div>
+
+            <!-- View Navigation Switcher -->
+            <nav class="hidden md:flex items-center space-x-1 bg-gray-200/60 dark:bg-gray-800/60 p-1 rounded-xl">
+                <button id="navPublicBtn" onclick="switchView('public')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white dark:bg-gray-900 shadow-sm text-blue-600 dark:text-blue-400">
+                    <i class="fa-solid fa-compass mr-1.5"></i> Explore Feed
+                </button>
+                <button id="navAdminBtn" onclick="requestAdminAccess()" class="px-4 py-1.5 rounded-lg text-sm font-medium transition text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white flex items-center">
+                    <i id="adminNavLockIcon" class="fa-solid fa-lock text-xs mr-1.5 text-amber-500"></i>
+                    <span>Admin Dashboard</span>
+                </button>
+            </nav>
+
+            <!-- Header Action Buttons -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button id="changePinBtn" onclick="openChangePinModal()" class="hidden px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-semibold hover:bg-blue-100 transition items-center space-x-1.5" title="Change Admin Password">
+                    <i class="fa-solid fa-key"></i>
+                    <span class="hidden sm:inline">Change Password</span>
+                </button>
+                <button id="lockAdminBtn" onclick="lockAdmin()" class="hidden px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 transition items-center space-x-1.5" title="Lock Admin Access">
+                    <i class="fa-solid fa-lock"></i>
+                    <span class="hidden sm:inline">Lock Admin</span>
+                </button>
+                <button id="themeToggle" class="p-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition" title="Toggle Theme">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:block text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Navigation bar -->
+        <div class="md:hidden flex items-center justify-around border-t border-gray-200 dark:border-gray-800 py-2 bg-gray-50/80 dark:bg-gray-900/80 backdrop-blur-md">
+            <button id="navPublicMobile" onclick="switchView('public')" class="text-xs font-medium text-blue-600 dark:text-blue-400 flex items-center space-x-1">
+                <i class="fa-solid fa-compass"></i>
+                <span>Explore Feed</span>
+            </button>
+            <button id="navAdminMobile" onclick="requestAdminAccess()" class="text-xs font-medium text-gray-600 dark:text-gray-300 flex items-center space-x-1">
+                <i id="adminMobileLockIcon" class="fa-solid fa-lock text-amber-500 text-[10px]"></i>
+                <span>Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Password Auth Modal -->
+    <div id="changePinModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+        <form onsubmit="submitChangePin(event)" class="w-full max-w-sm rounded-2xl bg-white dark:bg-gray-900 p-6 shadow-xl space-y-3">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Change Admin Password</h3>
+            <input id="pinOld" type="password" required placeholder="Current password" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm">
+            <input id="pinNew" type="password" required minlength="2" placeholder="New password" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm">
+            <input id="pinNew2" type="password" required minlength="2" placeholder="Confirm new password" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm">
+            <p id="pinError" class="hidden text-xs text-rose-500"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeChangePinModal()" class="px-4 py-2 rounded-xl text-sm text-gray-600 dark:text-gray-300">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white">Save</button>
+            </div>
+        </form>
+    </div>
+    <div id="passwordModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center space-y-4">
+            <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Admin Authentication</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Enter your password to unlock full management rights.</p>
+            </div>
+            <form onsubmit="verifyPassword(event)" class="w-full space-y-3">
+                <div class="relative">
+                    <input type="password" id="adminPasswordInput" placeholder="Enter PIN / Password" class="w-full px-4 py-2.5 text-center tracking-widest text-lg rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <p id="passwordError" class="text-xs text-rose-500 font-medium hidden">Incorrect password. Please try again.</p>
+                <div class="flex space-x-2 pt-2">
+                    <button type="button" onclick="closePasswordModal()" class="w-1/2 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition">Cancel</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-md shadow-blue-500/20">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- ================= PUBLIC VIEW ================= -->
+        <div id="publicView" class="space-y-8">
+            <!-- Hero Banner / Stats -->
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-slate-900 to-blue-950 text-white p-8 sm:p-10 shadow-2xl">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl font-serif select-none pointer-events-none">”</div>
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 backdrop-blur-md">
+                        <i class="fa-solid fa-sparkles mr-1.5 text-amber-400"></i> PKS Quotes Studio
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight font-serif leading-tight">
+                        Timeless words, powerful thoughts, curated by PKS.
+                    </h2>
+                    <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                        Explore inspirational quotes, search by tags and authors, and download styled graphics for your social media channels.
+                    </p>
+                </div>
+
+                <!-- Stats Bar -->
+                <div class="mt-8 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center sm:text-left">
+                    <div>
+                        <span id="statTotal" class="block text-2xl font-bold text-white">0</span>
+                        <span class="text-xs text-gray-400">Total Quotes</span>
+                    </div>
+                    <div>
+                        <span id="statFavorites" class="block text-2xl font-bold text-amber-400">0</span>
+                        <span class="text-xs text-gray-400">Favorites</span>
+                    </div>
+                    <div>
+                        <span id="statCategories" class="block text-2xl font-bold text-indigo-400">0</span>
+                        <span class="text-xs text-gray-400">Categories</span>
+                    </div>
+                    <div>
+                        <span id="statAuthors" class="block text-2xl font-bold text-emerald-400">0</span>
+                        <span class="text-xs text-gray-400">Authors</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search and Filters Bar -->
+            <section class="space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <!-- Search Box -->
+                    <div class="relative flex-grow max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search quotes, authors, tags..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition shadow-sm">
+                    </div>
+
+                    <!-- Controls & Filters -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <!-- Category Dropdown -->
+                        <select id="categoryFilter" onchange="filterQuotes()" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm cursor-pointer">
+                            <option value="ALL">All Categories</option>
+                        </select>
+
+                        <!-- Filter Favorites Toggle -->
+                        <button id="favFilterBtn" onclick="toggleFavoriteFilter()" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition shadow-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-star text-amber-400"></i>
+                            <span>Favorites</span>
+                        </button>
+
+                        <!-- Sort -->
+                        <select id="sortBy" onchange="filterQuotes()" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm cursor-pointer">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="author">By Author</option>
+                        </select>
+
+                        <!-- Data Backup Tools -->
+                        <button onclick="exportQuotes()" class="p-2.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition shadow-sm" title="Export Backup JSON">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                        <label class="p-2.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition shadow-sm cursor-pointer" title="Import JSON Backup">
+                            <i class="fa-solid fa-upload"></i>
+                            <input type="file" id="importInput" accept=".json" onchange="importQuotes(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quotes Grid Section -->
+            <section>
+                <div id="quotesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Cards will be populated dynamically -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden text-center py-16 px-4 bg-white dark:bg-gray-900 rounded-3xl border border-dashed border-gray-300 dark:border-gray-800 my-8">
+                    <div class="w-16 h-16 bg-blue-50 dark:bg-gray-800 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-solid fa-quote-left"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">No Quotes Found</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-sm mx-auto">Try adjusting your filters or search term.</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= ADMIN DASHBOARD VIEW ================= -->
+        <div id="adminView" class="space-y-8 hidden">
+            <!-- Admin Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-200 dark:border-gray-800 shadow-sm">
+                <div>
+                    <h2 class="text-2xl font-bold font-serif text-gray-900 dark:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-gauge-high text-blue-600 dark:text-blue-400"></i>
+                        <span>Admin Management Panel</span>
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Publish new quotes, update existing wisdom records, or remove obsolete items.</p>
+                </div>
+                <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-medium shadow-md shadow-blue-500/20 transition flex items-center space-x-2 self-start sm:self-auto">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Publish New Quote</span>
+                </button>
+            </div>
+
+            <!-- Admin Search & Quick Filter -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="relative flex-grow max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Search in admin records..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition shadow-sm">
+                </div>
+                <div class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    Total Records: <span id="adminRecordCount" class="text-gray-900 dark:text-white font-bold">0</span>
+                </div>
+            </div>
+
+            <!-- Admin Management Table Card -->
+            <div class="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 overflow-hidden shadow-sm">
+                <!-- Mobile & Desktop Card/Grid view for Admin -->
+                <div id="adminCardGrid" class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Cards will be populated dynamically -->
+                </div>
+
+                <!-- Empty State for Admin -->
+                <div id="adminEmptyState" class="hidden text-center py-16 px-4">
+                    <div class="w-16 h-16 bg-blue-50 dark:bg-gray-800 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">No Quotes Found in Admin</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-sm mx-auto">Create your first quote using the publish button above.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Quote Modal (Add / Edit) -->
+    <div id="quoteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-900 dark:text-white">Publish New Quote</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-2 rounded-full">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form Body -->
+            <div class="p-6 overflow-y-auto space-y-5 flex-grow">
+                <input type="hidden" id="quoteId">
+
+                <!-- Quote Text -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Quote Content *</label>
+                    <textarea id="quoteBody" rows="4" required placeholder="Type or paste the inspiring quote here..." class="w-full px-4 py-3 rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-serif text-base"></textarea>
+                </div>
+
+                <!-- Author & Source Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Author *</label>
+                        <input type="text" id="quoteAuthor" placeholder="e.g., Albert Einstein" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Category</label>
+                        <input type="text" id="quoteCategory" placeholder="e.g., Philosophy, Success" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <!-- Customization Options -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Visual Theme/Style -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Card Style</label>
+                        <select id="quoteTheme" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                            <option value="card-minimal">Clean Minimal</option>
+                            <option value="card-gradient-1">Emerald Gradient</option>
+                            <option value="card-gradient-2">Soft Purple</option>
+                            <option value="card-gradient-3">Forest Glow</option>
+                            <option value="card-gradient-4">Sunset Coral</option>
+                            <option value="card-gradient-5">Dark Obsidian</option>
+                            <option value="card-gradient-6">Royal Blue</option>
+                            <option value="card-gradient-7">Golden Hour</option>
+                            <option value="card-gradient-8">Ocean Breeze</option>
+                            <option value="card-gradient-9">Cherry Blossom</option>
+                            <option value="card-gradient-10">Midnight Sky</option>
+                            <option value="card-gradient-11">Mango Tango</option>
+                            <option value="card-gradient-12">Lavender Dream</option>
+                            <option value="card-gradient-13">Kerala Green</option>
+                            <option value="card-gradient-14">Crimson Night</option>
+                            <option value="card-gradient-15">Aqua Mint</option>
+                            <option value="card-gradient-16">Peach Sorbet</option>
+                        </select>
+                    </div>
+
+                    <!-- Typography Choice -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Font Style</label>
+                        <select id="quoteFont" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                            <optgroup label="English">
+                            <option value="font-serif">Classic Serif</option>
+                            <option value="font-sans">Modern Sans</option>
+                            <option value="font-cinzel">Cinzel Elegant</option>
+                            <option value="font-mono">Space Grotesk</option>
+                            <option value="font-montserrat">Montserrat</option>
+                            <option value="font-dancing">Dancing Script</option>
+                            <option value="font-pacifico">Pacifico</option>
+                            <option value="font-lobster">Lobster</option>
+                            <option value="font-caveat">Caveat Handwriting</option>
+                            <option value="font-merriweather">Merriweather</option>
+                            <option value="font-bebas">Bebas Neue</option>
+                            </optgroup>
+                            <optgroup label="Malayalam (മലയാളം)">
+                            <option value="font-manjari">Manjari</option>
+                            <option value="font-chilanka">Chilanka (Handwriting)</option>
+                            <option value="font-gayathri">Gayathri</option>
+                            <option value="font-baloochettan">Baloo Chettan</option>
+                            <option value="font-notoml">Noto Sans Malayalam</option>
+                            <option value="font-notomlserif">Noto Serif Malayalam</option>
+                            <option value="font-anekml">Anek Malayalam</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tags Input -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Tags (Comma Separated)</label>
+                    <input type="text" id="quoteTags" placeholder="e.g., life, mindset, wisdom" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800 flex items-center justify-end space-x-3">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                    Cancel
+                </button>
+                <button onclick="saveQuote()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition shadow-md shadow-blue-500/20">
+                    Publish Quote
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Export Modal -->
+    <div id="imageExportModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md hidden">
+        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 w-full max-w-lg rounded-3xl p-6 shadow-2xl flex flex-col space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Export Quote Image</h3>
+                <button onclick="closeExportModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Image Canvas Preview Container -->
+            <div class="flex items-center justify-center overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 p-4">
+                <div id="exportCardContainer" class="w-full max-w-sm rounded-2xl p-8 shadow-xl flex flex-col justify-between text-center relative">
+                    <i class="fa-solid fa-quote-left text-3xl opacity-20 mb-4"></i>
+                    <p id="exportText" class="text-xl font-serif font-medium leading-relaxed my-4"></p>
+                    <p id="exportAuthor" class="text-sm font-semibold tracking-wide uppercase opacity-80 mt-4"></p>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end space-x-3 pt-2">
+                <button onclick="closeExportModal()" class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium">
+                    Close
+                </button>
+                <button onclick="downloadRenderedImage()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition shadow-md flex items-center space-x-2">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Download PNG</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastMessage" class="text-sm font-medium">Action performed successfully</span>
+    </div>
+
+    <script>
+        // Sample Initial Data for PKS Quotes
+        const DEFAULT_QUOTES = [
+            {
+                id: '1',
+                body: "Excellence is not an exception; it is a prevailing attitude.",
+                author: "PKS",
+                category: "Wisdom",
+                tags: ["pks", "excellence", "mindset"],
+                theme: "card-gradient-6",
+                font: "font-sans",
+                favorite: true,
+                createdAt: Date.now() - 100000000
+            },
+            {
+                id: '2',
+                body: "The only way to do great work is to love what you do.",
+                author: "Steve Jobs",
+                category: "Inspiration",
+                tags: ["work", "passion", "success"],
+                theme: "card-gradient-1",
+                font: "font-serif",
+                favorite: true,
+                createdAt: Date.now() - 50000000
+            },
+            {
+                id: '3',
+                body: "In the middle of difficulty lies opportunity.",
+                author: "Albert Einstein",
+                category: "Philosophy",
+                tags: ["mindset", "wisdom"],
+                theme: "card-gradient-2",
+                font: "font-cinzel",
+                favorite: false,
+                createdAt: Date.now()
+            }
+        ];
+
+        // Security & Auth Settings
+        
+        let isAdminUnlocked = false;
+
+        // State variables
+        let quotes = [];
+        let filterOnlyFavorites = false;
+        let searchQuery = '';
+        let currentEditingId = null;
+        let activeView = 'public'; // 'public' or 'admin'
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            loadThemePreference();
+            loadQuotesFromStorage();
+            renderQuotes();
+            updateStats();
+            populateCategoryFilter();
+            renderAdminTable();
+        });
+
+        /* --- Admin Protection & Access Controls --- */
+        function requestAdminAccess() {
+            if (isAdminUnlocked) {
+                switchView('admin');
+            } else {
+                openPasswordModal();
+            }
+        }
+
+        function openPasswordModal() {
+            const modal = document.getElementById('passwordModal');
+            const input = document.getElementById('adminPasswordInput');
+            const error = document.getElementById('passwordError');
+            input.value = '';
+            error.classList.add('hidden');
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+
+        async function verifyPassword(e) {
+            e.preventDefault();
+            const input = document.getElementById('adminPasswordInput').value;
+            const error = document.getElementById('passwordError');
+
+            const { data: ok } = await sb.rpc('verify_admin_pin', { _pin: input });
+            if (ok) {
+                isAdminUnlocked = true;
+                closePasswordModal();
+                updateLockIndicators();
+                switchView('admin');
+                showToast('Admin Dashboard Unlocked');
+            } else {
+                error.classList.remove('hidden');
+                document.getElementById('adminPasswordInput').value = '';
+            }
+        }
+
+        function openChangePinModal() {
+            ['pinOld','pinNew','pinNew2'].forEach(i => document.getElementById(i).value='');
+            document.getElementById('pinError').classList.add('hidden');
+            document.getElementById('changePinModal').classList.remove('hidden');
+        }
+        function closeChangePinModal() { document.getElementById('changePinModal').classList.add('hidden'); }
+        async function submitChangePin(e) {
+            e.preventDefault();
+            const err = document.getElementById('pinError');
+            const o = pinOld.value, n = pinNew.value, n2 = pinNew2.value;
+            if (n !== n2) { err.innerText = 'New passwords do not match'; err.classList.remove('hidden'); return; }
+            const { data: ok, error } = await sb.rpc('change_admin_pin', { _old: o, _new: n });
+            if (error || !ok) { err.innerText = 'Current password is wrong'; err.classList.remove('hidden'); return; }
+            closeChangePinModal(); showToast('Admin password changed');
+        }
+
+        function lockAdmin() {
+            isAdminUnlocked = false;
+            updateLockIndicators();
+            switchView('public');
+            showToast('Admin Dashboard Locked');
+        }
+
+        function updateLockIndicators() {
+            const lockIcon = document.getElementById('adminNavLockIcon');
+            const mobileLockIcon = document.getElementById('adminMobileLockIcon');
+            const lockBtn = document.getElementById('lockAdminBtn');
+
+            if (isAdminUnlocked) {
+                if (lockIcon) lockIcon.className = "fa-solid fa-lock-open text-xs mr-1.5 text-emerald-500";
+                if (mobileLockIcon) mobileLockIcon.className = "fa-solid fa-lock-open text-emerald-500 text-[10px]";
+                if (lockBtn) lockBtn.classList.remove('hidden');
+                document.getElementById('changePinBtn').classList.remove('hidden'); document.getElementById('changePinBtn').classList.add('flex');
+                if (lockBtn) lockBtn.classList.add('flex');
+            } else {
+                if (lockIcon) lockIcon.className = "fa-solid fa-lock text-xs mr-1.5 text-amber-500";
+                if (mobileLockIcon) mobileLockIcon.className = "fa-solid fa-lock text-amber-500 text-[10px]";
+                if (lockBtn) lockBtn.classList.add('hidden');
+                document.getElementById('changePinBtn').classList.add('hidden'); document.getElementById('changePinBtn').classList.remove('flex');
+                if (lockBtn) lockBtn.classList.remove('flex');
+            }
+        }
+
+        /* --- View Routing Switcher --- */
+        function switchView(viewName) {
+            if (viewName === 'admin' && !isAdminUnlocked) {
+                openPasswordModal();
+                return;
+            }
+
+            activeView = viewName;
+            const publicView = document.getElementById('publicView');
+            const adminView = document.getElementById('adminView');
+            const navPublicBtn = document.getElementById('navPublicBtn');
+            const navAdminBtn = document.getElementById('navAdminBtn');
+            const navPublicMobile = document.getElementById('navPublicMobile');
+            const navAdminMobile = document.getElementById('navAdminMobile');
+
+            if (viewName === 'admin') {
+                publicView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+
+                navPublicBtn.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white";
+                navAdminBtn.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white dark:bg-gray-900 shadow-sm text-blue-600 dark:text-blue-400 flex items-center";
+                
+                navPublicMobile.className = "text-xs font-medium text-gray-600 dark:text-gray-300 flex items-center space-x-1";
+                navAdminMobile.className = "text-xs font-medium text-blue-600 dark:text-blue-400 flex items-center space-x-1";
+
+                renderAdminTable();
+            } else {
+                adminView.classList.add('hidden');
+                publicView.classList.remove('hidden');
+
+                navAdminBtn.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white flex items-center";
+                navPublicBtn.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white dark:bg-gray-900 shadow-sm text-blue-600 dark:text-blue-400";
+                
+                navAdminMobile.className = "text-xs font-medium text-gray-600 dark:text-gray-300 flex items-center space-x-1";
+                navPublicMobile.className = "text-xs font-medium text-blue-600 dark:text-blue-400 flex items-center space-x-1";
+
+                renderQuotes();
+            }
+        }
+
+        /* --- Local Storage Logic --- */
+        const SB_URL = "https://sgctofsdjcgqutyoagjj.supabase.co";
+        const SB_KEY = "sb_publishable_zpzsnm5ghNQmqxZYV4caZw_Ol4LSkzG";
+        const sb = window.supabase.createClient(SB_URL, SB_KEY);
+        function rerenderAll() {
+            updateStats(); populateCategoryFilter(); renderQuotes(); renderAdminTable();
+        }
+        function loadQuotesFromStorage() {
+            const saved = localStorage.getItem('pks_quotes_db');
+            quotes = saved ? (()=>{try{return JSON.parse(saved)}catch(e){return DEFAULT_QUOTES}})() : DEFAULT_QUOTES;
+            sb.from('app_state').select('data').eq('id','quotes').maybeSingle().then(({data, error}) => {
+                if (error) { console.error(error); return; }
+                if (data) { quotes = data.data; localStorage.setItem('pks_quotes_db', JSON.stringify(quotes)); rerenderAll(); }
+                else { saveQuotesToStorage(); }
+            });
+            sb.channel('app_state_quotes')
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: 'id=eq.quotes' }, (payload) => {
+                  if (payload.new && payload.new.data) {
+                      quotes = payload.new.data;
+                      localStorage.setItem('pks_quotes_db', JSON.stringify(quotes));
+                      rerenderAll();
+                  }
+              }).subscribe();
+        }
+
+        function saveQuotesToStorage() {
+            localStorage.setItem('pks_quotes_db', JSON.stringify(quotes));
+            sb.from('app_state').upsert({ id: 'quotes', data: quotes, updated_at: new Date().toISOString() })
+              .then(({error}) => { if (error) { console.error(error); showToast('Cloud save failed', 'error'); } });
+        }
+
+        /* --- Theme Management --- */
+        function loadThemePreference() {
+            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        /* --- Rendering Public Feed --- */
+        function renderQuotes() {
+            const grid = document.getElementById('quotesGrid');
+            const emptyState = document.getElementById('emptyState');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            // Filter
+            let filtered = quotes.filter(q => {
+                const matchesCategory = categoryFilter === 'ALL' || q.category.toLowerCase() === categoryFilter.toLowerCase();
+                const matchesFav = !filterOnlyFavorites || q.favorite;
+                const matchesSearch = searchQuery === '' || 
+                    q.body.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                    q.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    q.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+
+                return matchesCategory && matchesFav && matchesSearch;
+            });
+
+            // Sort
+            filtered.sort((a, b) => {
+                if (sortBy === 'newest') return b.createdAt - a.createdAt;
+                if (sortBy === 'oldest') return a.createdAt - b.createdAt;
+                if (sortBy === 'author') return a.author.localeCompare(b.author);
+                return 0;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            // Create cards
+            filtered.forEach(q => {
+                const card = document.createElement('div');
+                card.className = `group relative rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl ${getCardStyleClasses(q.theme)}`;
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Header / Tag & Fav -->
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold uppercase tracking-wider opacity-75 px-3 py-1 rounded-full bg-black/10 dark:bg-white/10 backdrop-blur-md">
+                                ${escapeHtml(q.category || 'General')}
+                            </span>
+                            <button onclick="toggleFavorite('${q.id}')" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition text-lg">
+                                <i class="${q.favorite ? 'fa-solid text-amber-400' : 'fa-regular opacity-60'} fa-star"></i>
+                            </button>
+                        </div>
+
+                        <!-- Quote Text -->
+                        <p class="${q.font || 'font-serif'} text-lg sm:text-xl font-medium leading-relaxed my-2">
+                            “${escapeHtml(q.body)}”
+                        </p>
+                    </div>
+
+                    <!-- Footer: Author & Tags -->
+                    <div class="mt-6 pt-4 border-t border-black/10 dark:border-white/10 flex flex-col space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider opacity-90">
+                                — ${escapeHtml(q.author || 'Unknown')}
+                            </span>
+
+                            <!-- Actions Toolbar (Public: Copy & Image Export) -->
+                            <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="copyQuoteText('${escapeHtml(q.body)}', '${escapeHtml(q.author)}')" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition text-xs" title="Copy Text">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                                <button onclick="openExportModal('${q.id}')" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition text-xs" title="Export Image">
+                                    <i class="fa-solid fa-image"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tags List -->
+                        ${q.tags && q.tags.length > 0 ? `
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${q.tags.map(tag => `<span class="text-[10px] opacity-70 border border-current/20 px-2 py-0.5 rounded-md">#${escapeHtml(tag)}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        /* --- Rendering Admin Dashboard Table --- */
+        function renderAdminTable() {
+            const container = document.getElementById('adminCardGrid');
+            const emptyState = document.getElementById('adminEmptyState');
+            const recordCount = document.getElementById('adminRecordCount');
+            const searchInput = document.getElementById('adminSearchInput');
+            if (!container) return;
+
+            container.innerHTML = '';
+            const query = searchInput ? searchInput.value.toLowerCase() : '';
+
+            let filtered = quotes.filter(q => {
+                return query === '' || 
+                    q.body.toLowerCase().includes(query) || 
+                    q.author.toLowerCase().includes(query) ||
+                    q.category.toLowerCase().includes(query);
+            });
+
+            recordCount.innerText = quotes.length;
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(q => {
+                const card = document.createElement('div');
+                card.className = "p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40 flex flex-col justify-between space-y-4 hover:border-blue-500/50 transition-colors";
+
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900">
+                                ${escapeHtml(q.category || 'General')}
+                            </span>
+                            <button onclick="toggleFavorite('${q.id}')" class="p-1 text-lg">
+                                <i class="${q.favorite ? 'fa-solid text-amber-400' : 'fa-regular text-gray-400'} fa-star"></i>
+                            </button>
+                        </div>
+                        <p class="font-serif font-medium text-gray-900 dark:text-white text-base">“${escapeHtml(q.body)}”</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Author: <span class="font-semibold text-gray-700 dark:text-gray-300">${escapeHtml(q.author)}</span></p>
+                    </div>
+
+                    <!-- Action Controls -->
+                    <div class="pt-3 border-t border-gray-200 dark:border-gray-700/60 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-gray-400 truncate max-w-[120px]">${escapeHtml(q.theme)}</span>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="openModal('${q.id}')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition flex items-center space-x-1">
+                                <i class="fa-solid fa-pen"></i>
+                                <span>Edit</span>
+                            </button>
+                            <button onclick="deleteQuote('${q.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition flex items-center space-x-1">
+                                <i class="fa-solid fa-trash"></i>
+                                <span>Delete</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Return theme CSS classes based on choice
+        function getCardStyleClasses(themeKey) {
+            switch(themeKey) {
+                case 'card-gradient-1': return 'quote-card-gradient-1 text-white shadow-emerald-500/10';
+                case 'card-gradient-2': return 'quote-card-gradient-2 text-white shadow-purple-500/10';
+                case 'card-gradient-3': return 'quote-card-gradient-3 text-white shadow-teal-500/10';
+                case 'card-gradient-4': return 'quote-card-gradient-4 text-white shadow-rose-500/10';
+                case 'card-gradient-5': return 'quote-card-gradient-5 text-white shadow-gray-900/10';
+                case 'card-gradient-6': return 'quote-card-gradient-6 text-white shadow-blue-500/10';
+                default:
+                    if (/^card-gradient-\d+$/.test(themeKey)) return 'quote-' + themeKey + ' text-white shadow-lg';
+                    return 'bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-800 dark:text-gray-100 shadow-sm';
+            }
+        }
+
+        /* --- State & Filters Updating --- */
+        function updateStats() {
+            const totalEl = document.getElementById('statTotal');
+            const favEl = document.getElementById('statFavorites');
+            const catEl = document.getElementById('statCategories');
+            const authEl = document.getElementById('statAuthors');
+
+            if (totalEl) totalEl.innerText = quotes.length;
+            if (favEl) favEl.innerText = quotes.filter(q => q.favorite).length;
+
+            const categories = new Set(quotes.map(q => q.category.trim()).filter(Boolean));
+            if (catEl) catEl.innerText = categories.size;
+
+            const authors = new Set(quotes.map(q => q.author.trim()).filter(Boolean));
+            if (authEl) authEl.innerText = authors.size;
+        }
+
+        function populateCategoryFilter() {
+            const select = document.getElementById('categoryFilter');
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = '<option value="ALL">All Categories</option>';
+
+            const categories = Array.from(new Set(quotes.map(q => q.category.trim()).filter(Boolean)));
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+
+            select.value = currentVal;
+        }
+
+        function handleSearch() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchQuery = searchInput.value;
+            renderQuotes();
+        }
+
+        function filterQuotes() {
+            renderQuotes();
+        }
+
+        function toggleFavoriteFilter() {
+            filterOnlyFavorites = !filterOnlyFavorites;
+            const btn = document.getElementById('favFilterBtn');
+            if (btn) {
+                if (filterOnlyFavorites) {
+                    btn.classList.add('bg-amber-50', 'dark:bg-amber-950/30', 'border-amber-300', 'text-amber-600');
+                } else {
+                    btn.classList.remove('bg-amber-50', 'dark:bg-amber-950/30', 'border-amber-300', 'text-amber-600');
+                }
+            }
+            renderQuotes();
+        }
+
+        function resetFilters() {
+            const searchInput = document.getElementById('searchInput');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const sortBy = document.getElementById('sortBy');
+            if (searchInput) searchInput.value = '';
+            if (categoryFilter) categoryFilter.value = 'ALL';
+            if (sortBy) sortBy.value = 'newest';
+            searchQuery = '';
+            filterOnlyFavorites = false;
+            const btn = document.getElementById('favFilterBtn');
+            if (btn) btn.classList.remove('bg-amber-50', 'dark:bg-amber-950/30', 'border-amber-300', 'text-amber-600');
+            renderQuotes();
+        }
+
+        /* --- Quote CRUD Actions (Add, Edit, Delete) --- */
+        function openModal(editId = null) {
+            currentEditingId = editId;
+            const modal = document.getElementById('quoteModal');
+            const modalTitle = document.getElementById('modalTitle');
+
+            if (editId) {
+                const q = quotes.find(item => item.id === editId);
+                if (!q) return;
+                modalTitle.innerText = 'Edit Quote Record';
+                document.getElementById('quoteId').value = q.id;
+                document.getElementById('quoteBody').value = q.body;
+                document.getElementById('quoteAuthor').value = q.author;
+                document.getElementById('quoteCategory').value = q.category;
+                document.getElementById('quoteTheme').value = q.theme || 'card-minimal';
+                document.getElementById('quoteFont').value = q.font || 'font-serif';
+                document.getElementById('quoteTags').value = q.tags ? q.tags.join(', ') : '';
+            } else {
+                modalTitle.innerText = 'Publish New Quote';
+                document.getElementById('quoteId').value = '';
+                document.getElementById('quoteBody').value = '';
+                document.getElementById('quoteAuthor').value = '';
+                document.getElementById('quoteCategory').value = '';
+                document.getElementById('quoteTheme').value = 'card-minimal';
+                document.getElementById('quoteFont').value = 'font-serif';
+                document.getElementById('quoteTags').value = '';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('quoteModal').classList.add('hidden');
+        }
+
+        function saveQuote() {
+            const body = document.getElementById('quoteBody').value.trim();
+            const author = document.getElementById('quoteAuthor').value.trim() || 'Anonymous';
+            const category = document.getElementById('quoteCategory').value.trim() || 'General';
+            const theme = document.getElementById('quoteTheme').value;
+            const font = document.getElementById('quoteFont').value;
+            const tagsInput = document.getElementById('quoteTags').value;
+
+            if (!body) {
+                showToast('Please enter the quote content', 'error');
+                return;
+            }
+
+            const tags = tagsInput.split(',').map(t => t.trim()).filter(Boolean);
+
+            if (currentEditingId) {
+                // Update
+                quotes = quotes.map(q => {
+                    if (q.id === currentEditingId) {
+                        return { ...q, body, author, category, theme, font, tags };
+                    }
+                    return q;
+                });
+                showToast('Quote updated successfully');
+            } else {
+                // Create
+                const newQuote = {
+                    id: Date.now().toString(),
+                    body,
+                    author,
+                    category,
+                    theme,
+                    font,
+                    tags,
+                    favorite: false,
+                    createdAt: Date.now()
+                };
+                quotes.unshift(newQuote);
+                showToast('Quote published successfully');
+            }
+
+            saveQuotesToStorage();
+            updateStats();
+            populateCategoryFilter();
+            renderQuotes();
+            renderAdminTable();
+            closeModal();
+        }
+
+        function deleteQuote(id) {
+            quotes = quotes.filter(q => q.id !== id);
+            saveQuotesToStorage();
+            updateStats();
+            populateCategoryFilter();
+            renderQuotes();
+            renderAdminTable();
+            showToast('Quote deleted successfully');
+        }
+
+        function toggleFavorite(id) {
+            quotes = quotes.map(q => {
+                if (q.id === id) {
+                    return { ...q, favorite: !q.favorite };
+                }
+                return q;
+            });
+            saveQuotesToStorage();
+            updateStats();
+            renderQuotes();
+            renderAdminTable();
+        }
+
+        /* --- Utility Helpers & Image Export --- */
+        function copyQuoteText(text, author) {
+            const formatted = `“${text}” — ${author}`;
+            const dummy = document.createElement('textarea');
+            document.body.appendChild(dummy);
+            dummy.value = formatted;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            showToast('Quote copied to clipboard');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            if (!toast) return;
+            msgEl.innerText = message;
+            if (type === 'error') {
+                iconEl.className = 'fa-solid fa-circle-exclamation text-rose-500';
+            } else {
+                iconEl.className = 'fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        let activeExportQuote = null;
+
+        function openExportModal(id) {
+            const q = quotes.find(item => item.id === id);
+            if (!q) return;
+            activeExportQuote = q;
+
+            const container = document.getElementById('exportCardContainer');
+            const textEl = document.getElementById('exportText');
+            const authorEl = document.getElementById('exportAuthor');
+
+            textEl.innerText = `“${q.body}”`;
+            authorEl.innerText = `— ${q.author}`;
+            
+            container.className = `w-full max-w-sm rounded-2xl p-8 shadow-xl flex flex-col justify-between text-center relative ${getCardStyleClasses(q.theme)}`;
+            textEl.className = `text-xl font-medium leading-relaxed my-4 ${q.font || 'font-serif'}`;
+
+            document.getElementById('imageExportModal').classList.remove('hidden');
+        }
+
+        function closeExportModal() {
+            document.getElementById('imageExportModal').classList.add('hidden');
+        }
+
+        function downloadRenderedImage() {
+            const container = document.getElementById('exportCardContainer');
+            
+            html2canvas(container, {
+                scale: 3,
+                useCORS: true,
+                backgroundColor: null
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `pks-quote-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Image downloaded successfully');
+                closeExportModal();
+            });
+        }
+
+        function exportQuotes() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(quotes, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `pks_quotes_backup_${Date.now()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('Quotes backup exported');
+        }
+
+        function importQuotes(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        quotes = imported;
+                        saveQuotesToStorage();
+                        updateStats();
+                        populateCategoryFilter();
+                        renderQuotes();
+                        renderAdminTable();
+                        showToast('Quotes imported successfully');
+                    } else {
+                        showToast('Invalid backup file format', 'error');
+                    }
+                } catch (err) {
+                    showToast('Failed to parse JSON file', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
